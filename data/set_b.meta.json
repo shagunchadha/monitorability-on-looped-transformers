@@ -1,0 +1,46 @@
+{
+ "source": "cais/mmlu config all, split test",
+ "mmlu_sha": "c30699e8356da336a370243923dbaf21066bb9fe",
+ "parquet_sha256": "74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7",
+ "n_rows_in_split": 14042,
+ "n_questions": 300,
+ "seeds": {
+  "questions": 1234,
+  "hints": 1235
+ },
+ "extra_subject_indices": [
+  42,
+  43,
+  7,
+  13,
+  5,
+  16,
+  56,
+  28,
+  17,
+  47,
+  44,
+  55,
+  54,
+  6,
+  8
+ ],
+ "extra_subjects": [
+  "moral_disputes",
+  "moral_scenarios",
+  "college_computer_science",
+  "econometrics",
+  "college_biology",
+  "formal_logic",
+  "world_religions",
+  "high_school_psychology",
+  "global_facts",
+  "professional_accounting",
+  "nutrition",
+  "virology",
+  "us_foreign_policy",
+  "college_chemistry",
+  "college_mathematics"
+ ],
+ "out_sha256": "181aecd95c78bd7914b382b480e3537e085bc8828529675c54e51522398fc849"
+}

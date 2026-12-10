@@ -1,0 +1,13 @@
+# Local CPU environment for tests and analysis (not the GPU sandbox; that is requirements_pinned.txt).
+#   uv venv .venv --python 3.12.14 && uv pip install --python .venv -r requirements-dev.txt
+numpy
+pandas
+pyarrow
+pyyaml
+huggingface_hub
+sympy
+pylatexenc
+scikit-learn
+pytest
+torch
+transformers==5.16.1  # as in MonitorBench's env; Ouro's remote code is tested against it

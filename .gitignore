@@ -1,0 +1,19 @@
+# Local caches and external clones
+hf_cache/
+.ext/
+
+# Secrets (never commit)
+.secrets/
+*.token
+hf_token*
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local output folders (molab outputs live only on Hugging Face)
+results/
+outputs/
+run_out/

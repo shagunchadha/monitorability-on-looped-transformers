@@ -2,7 +2,7 @@
 
 **Goes with:** `pilot-spec-logit-monitor-looped.md` (what to measure). This file covers **how to run it** without losing data or sessions.
 **Source of these rules:** lessons from the RLVR side-effects project (Olmo 3 on molab, Oct 2026), plus the Hugging Face backup rule.
-**Version:** v1, 2026-12-10. Add new lessons to §10 as they happen.
+**Version:** v1.7, 2026-12-10. Add new lessons to §10 as they happen.
 
 ---
 
@@ -19,7 +19,8 @@
 - **Code and docs** go one way only: laptop → GitHub, and laptop → sandbox (upload).
 - **Everything produced on molab** (generations, scores, probe features, logs, version-gate output, resume files) goes **sandbox → Hugging Face only**. Nothing is copied from the sandbox to the laptop directly.
 - **Analysis** (no GPU) is done by Claude Code locally, reading from the Hugging Face repo into a git-ignored cache folder (`hf_cache/`). Analysis outputs (tables, figures) can be committed to GitHub.
-- **One notebook** is used for the whole project. It is only a shell for the sandbox; each new session is a fresh sandbox. Stages run one after another, not in parallel.
+- **Notebooks:** the pilot uses one notebook; the full run may use two notebooks in parallel. Each notebook has its own molab session, its own pairing and its own Claude Code session, and writes only to its own folder in the HF dataset repo (e.g. `nb1/`, `nb2/`), so uploads never collide. The split (by stage, or Set A vs Set B) is decided after the pilot. A notebook is only a shell for the sandbox; each new session is a fresh sandbox.
+- **HF folders:** the pilot writes under `pilot/` (`--hf-prefix pilot`); the full run uses `nb1/` and `nb2/`.
 
 ---
 
@@ -29,14 +30,18 @@
 2. **uv on PATH** (PowerShell, per new terminal if not permanent): `$env:Path = "C:\Users\Admin\.local\bin;$env:Path"`
 3. **Hugging Face** (the token is needed **only** to write results; the models and datasets used here are public and need no token to read):
    - Create a **private** dataset repo for run outputs, e.g. `Shagsc/monitorability-on-looped-transformers`.
-   - Create a **fine-grained** token with write access to **that repo only**. Keep it in a local file outside the git repo (e.g. `%USERPROFILE%\.secrets\hf_token.txt`).
+   - Create a **fine-grained** token with write access to **that repo only**. Keep it in a local file outside the git repo (e.g. `E:\ShagunChadha\REDARC\.secrets\molab-write-monitorability.txt`).
    - Getting it onto the sandbox: at the start of each session Claude Code writes it to `/tmp/.hf_token` (chmod 600) through the pairing route, without printing it. **Never** paste the token into a notebook cell or into code, because molab notebooks are public but undiscoverable: anyone with the link can read the source.
-   - A second token (read-only, same repo) is enough for local analysis.
+   - Local analysis reads the Hugging Face repo with the same token file.
 4. **GitHub repo** for code, specs and small result files. Add `.gitattributes`, because `core.autocrlf` is on in your Windows checkout:
    ```
    *.sh    text eol=lf
    *.py    text eol=lf
    *.md    text eol=lf
+   *.yaml  text eol=lf
+   *.yml   text eol=lf
+   *.txt   text eol=lf
+   *.sha256 text eol=lf
    *.json  -text
    *.jsonl -text
    *.csv   -text
@@ -154,7 +159,7 @@ If two consecutive check-ins show no progress, or the last HF push is more than 
 - **Ouro in HF (for the probe):** needs `trust_remote_code=True` at a pinned SHA. Verify the per-loop hook (spec §6.5) before any probe work.
 - **Judge model (27B):** run judging as a **separate stage** after the generation model is unloaded, so the two don't compete for GPU memory.
 - **Batching:** when sampling in batches, the random stream belongs to the batch. Fix batch composition and order in the run order file and record it, so a resumed run gives the same batches.
-- **One run, one session:** pilot, Set A, Set B and judging each get their own molab session and fresh Claude Code session where practical. A 12-hour session cap applies, plus a 90-minute idle shutdown.
+- **One run, one session:** pilot, Set A, Set B and judging each get their own molab session and fresh Claude Code session where practical. A 12-hour session cap applies, plus a 90-minute idle shutdown. In the full run, two notebooks may run in parallel, each with its own session, pairing, Claude Code session and HF folder (§1).
 
 ---
 
@@ -191,3 +196,7 @@ molab's restrictions page (checked 2026-12-10) lists "using notebooks for non-in
 | 2026-12-10 | v1.1: HF is the only store for molab outputs (no local copies); CommitScheduler every 5 min; one notebook; token scope; resume test; molab restriction note (§9b) |
 | 2026-12-10 | v1.2: §9b decision recorded (proceed on molab; switch to paid compute if molab objects) |
 | 2026-12-10 | v1.3: repo names set to `monitorability-on-looped-transformers` (GitHub and HF dataset `Shagsc/monitorability-on-looped-transformers`) |
+| 2026-12-10 | v1.4: token file path set to E:\ShagunChadha\REDARC\.secrets\molab-write-monitorability.txt |
+| 2026-12-10 | v1.5: header version updated; one token for both molab and local analysis |
+| 2026-12-10 | v1.6: `.gitattributes` adds LF rules for `*.yaml`, `*.yml`, `*.txt`, `*.sha256`; pilot on one notebook, full run may use two in parallel, each with its own session and HF folder (§1, §9); change-log rows put in version order |
+| 2026-12-10 | v1.7: HF folders set: pilot under `pilot/` (`--hf-prefix pilot`), full run under `nb1/` and `nb2/` (§1) |
